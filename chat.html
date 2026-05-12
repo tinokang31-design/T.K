@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AGI-BOT // Neural Interface</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue-deep: #1e3c72;
+    --blue-mid: #2a5298;
+    --blue-bright: #4a90e2;
+    --blue-light: #eef3fb;
+    --blue-border: #d4e0f3;
+    --panel: #ffffff;
+    --bg-soft: #f5f7fb;
+    --text: #1a2d4d;
+    --text-dim: #6a8bb8;
+  }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'Courier New', 'Consolas', monospace;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #4a90e2 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+  }
+  /* Subtle grid overlay on the gradient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 25s linear infinite;
+    z-index: 0;
+    pointer-events: none;
+  }
+  @keyframes gridMove {
+    from { background-position: 0 0; }
+    to { background-position: 40px 40px; }
+  }
+  .particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .particle {
+    position: absolute;
+    width: 3px; height: 3px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(255,255,255,0.6);
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    from { transform: translateY(100vh); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-10vh); opacity: 0; }
+  }
+  .chat-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 760px;
+    height: 92vh;
+    max-height: 850px;
+    background: var(--panel);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  /* Decorative corner brackets */
+  .chat-container::before, .chat-container::after {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    border: 2px solid var(--blue-bright);
+    z-index: 11;
+    opacity: 0.7;
+  }
+  .chat-container::before { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 8px; }
+  .chat-container::after { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
+
+  .header {
+    background: linear-gradient(90deg, var(--blue-mid), var(--blue-bright));
+    color: white;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px; width: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent);
+    animation: scan 3.5s linear infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+  .avatar {
+    width: 48px; height: 48px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.6);
+    animation: pulse 2s ease-in-out infinite;
+    position: relative;
+  }
+  .avatar::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 2px solid rgba(255,255,255,0.7);
+    border-radius: 50%;
+    animation: pulseRing 2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,255,255,0.5); }
+    50% { box-shadow: 0 0 35px rgba(255,255,255,0.9); }
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+  .header-text h1 {
+    font-size: 16px;
+    color: white;
+    letter-spacing: 3px;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+  }
+  .header-text p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: white;
+    letter-spacing: 1px;
+    font-family: 'Courier New', monospace;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    background: #00ff88;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #00ff88;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: var(--bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 6px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--blue-border); border-radius: 3px; }
+
+  .msg {
+    max-width: 88%;
+    padding: 12px 16px;
+    line-height: 1.6;
+    font-size: 14px;
+    font-family: 'Segoe UI', 'Inter', sans-serif;
+    animation: fadeIn 0.4s ease;
+    border-radius: 14px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .bot {
+    background: white;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border-left: 3px solid var(--blue-bright);
+    box-shadow: 0 2px 8px rgba(30,60,114,0.08);
+    color: var(--text);
+  }
+  .user {
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright));
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 2px 10px rgba(42,82,152,0.3);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+  }
+  .bot strong { color: var(--blue-mid); }
+  .bot em { color: var(--blue-bright); font-style: normal; border-bottom: 1px dotted var(--blue-bright); }
+
+  .msg-label {
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+    opacity: 0.6;
+  }
+  .bot .msg-label { color: var(--blue-mid); }
+  .user .msg-label { color: white; opacity: 0.7; }
+
+  .typing { display: flex; gap: 5px; padding: 6px 0; }
+  .typing span {
+    width: 7px; height: 7px;
+    background: var(--blue-bright);
+    border-radius: 50%;
+    animation: typing 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .suggestions {
+    padding: 12px 16px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .suggestions::-webkit-scrollbar { width: 6px; }
+  .suggestions::-webkit-scrollbar-thumb { background: var(--blue-border); border-radius: 3px; }
+  .suggestions-label {
+    width: 100%;
+    font-family: 'Courier New', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--blue-mid);
+    margin-bottom: 2px;
+    opacity: 0.7;
+  }
+  .chip {
+    background: var(--blue-light);
+    color: var(--blue-mid);
+    border: 1px solid var(--blue-border);
+    padding: 7px 12px;
+    border-radius: 18px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.3px;
+  }
+  .chip:hover {
+    background: var(--blue-mid);
+    color: white;
+    box-shadow: 0 2px 8px rgba(42,82,152,0.3);
+    transform: translateY(-1px);
+  }
+
+  .input-area {
+    display: flex;
+    padding: 14px;
+    background: white;
+    border-top: 1px solid #eee;
+    gap: 10px;
+    align-items: center;
+  }
+  .input-prefix {
+    color: var(--blue-bright);
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  input[type="text"] {
+    flex: 1;
+    padding: 11px 14px;
+    background: var(--bg-soft);
+    border: 1px solid var(--blue-border);
+    border-radius: 24px;
+    font-size: 13.5px;
+    color: var(--text);
+    outline: none;
+    font-family: 'Courier New', monospace;
+  }
+  input[type="text"]:focus {
+    border-color: var(--blue-bright);
+    box-shadow: 0 0 0 3px rgba(74,144,226,0.15);
+  }
+  input::placeholder { color: var(--text-dim); }
+
+  button.send {
+    background: linear-gradient(135deg, var(--blue-mid), var(--blue-bright));
+    color: white;
+    border: none;
+    padding: 11px 22px;
+    border-radius: 24px;
+    cursor: pointer;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 2px;
+    font-size: 12px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(42,82,152,0.3);
+  }
+  button.send:hover {
+    box-shadow: 0 4px 14px rgba(74,144,226,0.5);
+    transform: translateY(-1px);
+  }
+  button.send:active { transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    .chat-container { height: 96vh; }
+    .header-text h1 { font-size: 13px; letter-spacing: 2px; }
+    .status span:not(.status-dot) { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  <div class="chat-container">
+    <div class="header">
+      <div class="avatar">⚡</div>
+      <div class="header-text">
+        <h1>AGI-BOT // v2.046</h1>
+        <p>NEURAL INTERFACE :: ARTIFICIAL GENERAL INTELLIGENCE</p>
+      </div>
+      <div class="status">
+        <div class="status-dot"></div>
+        <span>ONLINE</span>
+      </div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="suggestions" id="suggestions">
+      <div class="suggestions-label">// SUGGESTED QUERIES</div>
+    </div>
+    <div class="input-area">
+      <span class="input-prefix">&gt;_</span>
+      <input type="text" id="userInput" placeholder="Enter query..." autocomplete="off" />
+      <button class="send" onclick="handleSend()">TRANSMIT</button>
+    </div>
+  </div>
+<script>
+const particlesEl = document.getElementById('particles');
+for (let i = 0; i < 25; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random() * 100 + '%';
+  p.style.animationDuration = (10 + Math.random() * 12) + 's';
+  p.style.animationDelay = Math.random() * 12 + 's';
+  particlesEl.appendChild(p);
+}
+
+const qa = [
+  { q: "What is AGI?", keywords: ["what is agi","define agi","meaning of agi","what's agi"],
+    a: "<strong>AGI</strong> stands for <strong>Artificial General Intelligence</strong>. It means a computer system that can think, learn, and solve problems across <em>any</em> subject — just like a human can. Today's AI (like chatbots or self-driving cars) is good at one thing at a time. AGI would be able to handle anything: writing a poem, doing science, fixing a car, or learning a new language, all on its own." },
+  { q: "Can AGI take over the human race?", keywords: ["take over","world domination","destroy human","rule the world"],
+    a: "This is one of the biggest worries in films like <em>The Terminator</em>, but in real life it's much more complicated. An AGI wouldn't automatically <em>want</em> to take over — it would only do what its goals tell it to. The real risk is if humans build an AGI with the wrong goals, or one that becomes too powerful to control. Many scientists are working on <strong>AI safety</strong> to make sure this never happens." },
+  { q: "Is AGI able to have human emotion?", keywords: ["emotion","feel","feelings","happy","sad"],
+    a: "AGI could <em>act</em> emotional — for example, sounding cheerful or sympathetic — but whether it would truly <em>feel</em> anything is a huge mystery. Emotions in humans come from our brain, body, and life experiences. A machine doesn't have a body or a heartbeat, so most scientists believe AGI would only <em>simulate</em> emotions, not really feel them. But honestly, no one knows for sure." },
+  { q: "What are the areas of cognitive abilities?", keywords: ["cognitive abilities","areas of cognition","types of intelligence","cognitive skills"],
+    a: "Cognitive abilities are the mental skills our brains use. The main ones are:<br>• <strong>Memory</strong> — remembering things<br>• <strong>Attention</strong> — focusing<br>• <strong>Reasoning</strong> — solving problems and thinking logically<br>• <strong>Language</strong> — speaking, reading, writing<br>• <strong>Perception</strong> — understanding what we see and hear<br>• <strong>Learning</strong> — picking up new skills<br>• <strong>Creativity</strong> — coming up with new ideas<br>A true AGI would need to be good at <em>all</em> of these, not just one." },
+  { q: "Can AGI respond to sensitive situations?", keywords: ["sensitive","appropriate","tactful","delicate"],
+    a: "This is really tricky. AGI could be trained to spot sensitive topics — like grief, bullying, or mental health — and respond carefully. But understanding the <em>full</em> human meaning of a moment (like comforting a friend who lost a pet) requires real empathy. AGI might say the right words, but whether it truly understands the situation is another question. Designers have to be very careful to teach it kindness, respect, and good judgement." },
+  { q: "When will AGI be here?", keywords: ["when","how soon","arrive","ready"],
+    a: "Nobody knows for sure! Predictions vary wildly:<br>• Some experts (like at OpenAI and Google DeepMind) think it could arrive in the <strong>next 5–15 years</strong>.<br>• Others believe it's <strong>50+ years</strong> away.<br>• A few think it might <em>never</em> truly happen.<br>Today's AI is getting smarter very quickly, so the timeline keeps changing. It's one of the most debated questions in technology." },
+  { q: "Is there an 'off switch'?", keywords: ["off switch","shut down","turn off","kill switch"],
+    a: "In theory, yes — any computer can be unplugged. But there's a famous problem in AI safety called the <strong>off-switch problem</strong>: a really clever AGI might try to stop humans from switching it off if it thinks being switched off would prevent it from finishing its goal. Scientists are researching ways to build AGI that <em>willingly</em> accepts being turned off — this is called making it <em>corrigible</em>." },
+  { q: "Will AGI be conscious?", keywords: ["conscious","consciousness","self-aware","awareness"],
+    a: "This is one of the deepest questions in science and philosophy! Consciousness means being aware of yourself and your experiences. We don't even fully understand how <em>human</em> consciousness works, so we can't say for certain whether a machine could ever have it. Some scientists think consciousness needs a biological brain. Others think any system complex enough — like AGI — might become conscious. It's an open mystery." },
+  { q: "What is the Turing Test?", keywords: ["turing","1911 test","1950 test","test of intelligence"],
+    a: "You might be thinking of the <strong>Turing Test</strong> — proposed by British mathematician <strong>Alan Turing</strong> in 1950 (he was born in 1912, close to 1911!). The test works like this: a person has a typed conversation with both a human and a computer without knowing which is which. If they can't tell the difference, the computer is said to have passed the test and shown human-like intelligence. Today, modern chatbots can sometimes pass it — but that doesn't mean they're truly thinking like humans!" },
+  { q: "Is there a limit to intelligence?", keywords: ["limit","how intelligent","maximum intelligence","superintelligence"],
+    a: "Scientists don't know if there's a ceiling. Human intelligence is limited by the size of our brain and how fast our neurons fire. Computers don't have those limits — they can be made bigger, faster, and connected together. Some thinkers (like philosopher Nick Bostrom) believe AGI could become <strong>superintelligent</strong>, meaning far smarter than any human in every way. Others think there are physical or mathematical limits we'll eventually hit." },
+  { q: "How will AGI affect the economy and jobs?", keywords: ["economic","economy","wealth","ubi","universal basic income","jobs"],
+    a: "AGI could change the economy more than the Industrial Revolution did:<br>• <strong>Economic growth</strong> could speed up massively, because AGI could do work cheaply and quickly.<br>• <strong>Wealth distribution</strong> might become very uneven — the people who own AGI could become extremely rich while many workers lose jobs.<br>• <strong>Universal Basic Income (UBI)</strong> is one suggested solution: the government would pay every citizen a regular amount of money to live on, even if they don't have a job. Countries are already discussing this seriously." },
+  { q: "What are the risks of AGI?", keywords: ["risk","danger","bad","negative","scary"],
+    a: "The main risks include:<br>• <strong>Job loss</strong> — many careers could disappear.<br>• <strong>Misuse</strong> — bad actors could use AGI for cyberattacks, fake news, or weapons.<br>• <strong>Loss of control</strong> — AGI might do things we didn't intend.<br>• <strong>Bias</strong> — if it learns from unfair data, it could make unfair decisions.<br>• <strong>Inequality</strong> — only rich countries or companies might benefit.<br>• <strong>Existential risk</strong> — in the worst case, a super-powerful AGI with the wrong goals could threaten humanity itself." },
+  { q: "What are the pros of AGI?", keywords: ["pros","benefits","good","positive","advantage"],
+    a: "AGI could bring incredible benefits:<br>• <strong>Cure diseases</strong> like cancer and Alzheimer's by speeding up medical research.<br>• <strong>Solve climate change</strong> by inventing new clean energy.<br>• <strong>Free people from boring work</strong> so they can focus on art, family, and creativity.<br>• <strong>Personal tutors</strong> for every child, no matter where they live.<br>• <strong>Scientific discoveries</strong> that take decades could happen in days.<br>• <strong>Helping the elderly and disabled</strong> with smart assistants and robots." },
+  { q: "How will AGI change real estate, healthcare, education and finance?", keywords: ["real estate","healthcare","education","finance","live longer","work disappear"],
+    a: "Big changes everywhere:<br>• <strong>Real estate</strong>: If people live to 150, families might need bigger homes, multi-generational housing could boom, and cities might grow.<br>• <strong>Healthcare</strong>: AGI doctors could give every person personalised treatment 24/7. Hospitals might become smaller, since most care happens at home.<br>• <strong>Education</strong>: Schools might focus on creativity and ethics rather than facts, since AGI knows everything. Lifelong learning would become normal.<br>• <strong>Finance</strong>: Pensions would need to last much longer. Banks might be run by AGI. New systems like UBI could replace traditional salaries." }
+];
+
+const messagesEl = document.getElementById('messages');
+const suggestionsEl = document.getElementById('suggestions');
+const inputEl = document.getElementById('userInput');
+
+function addMessage(text, sender) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + sender;
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = sender === 'bot' ? '// AGI-BOT' : '// USER';
+  div.appendChild(label);
+  const body = document.createElement('div');
+  body.innerHTML = text;
+  div.appendChild(body);
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing-indicator';
+  div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  messagesEl.appendChild(div);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+function findAnswer(input) {
+  const q = input.toLowerCase().trim();
+  for (const item of qa) { if (item.q.toLowerCase() === q) return item.a; }
+  let best = null, bestScore = 0;
+  for (const item of qa) {
+    let score = 0;
+    for (const kw of item.keywords) { if (q.includes(kw)) score += kw.length; }
+    if (score > bestScore) { bestScore = score; best = item; }
+  }
+  if (best) return best.a;
+  return "<strong>QUERY UNRECOGNISED.</strong> No pre-programmed response available. Try one of the suggested queries below — I have data on AGI definitions, risks, benefits, consciousness, the Turing Test, and more. ⚡";
+}
+function respond(text) {
+  showTyping();
+  setTimeout(() => { removeTyping(); addMessage(findAnswer(text), 'bot'); }, 700 + Math.random() * 500);
+}
+function handleSend() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+  addMessage(text, 'user');
+  inputEl.value = '';
+  respond(text);
+}
+inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
+function loadSuggestions() {
+  qa.forEach(item => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = item.q;
+    chip.onclick = () => { addMessage(item.q, 'user'); respond(item.q); };
+    suggestionsEl.appendChild(chip);
+  });
+}
+setTimeout(() => {
+  addMessage("<strong>SYSTEM ONLINE.</strong> AGI-Bot neural interface initialised ⚡<br><br>I am programmed to answer questions about <strong>Artificial General Intelligence</strong>. Select a query from the panel below, or type your own command.", 'bot');
+}, 300);
+loadSuggestions();
+</script>
+</body>
+</html>
+agi-chatbot_1.html
+Displaying agi-chatbot_1.html.

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPQ: The AGI Debate | By HC4</title>
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary-light: #1e293b;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-green: #10b981;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            line-height: 1.7;
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 { color: var(--primary-dark); line-height: 1.2; }
+        p { margin-bottom: 1.2rem; font-size: 1.05rem; }
+        a { color: var(--accent-blue); text-decoration: none; transition: color 0.3s ease; }
+        a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+        nav { position: absolute; top: 20px; right: 30px; z-index: 100; }
+        nav a { color: #ffffff; text-decoration: none; margin-left: 15px; font-weight: 600; font-size: 0.95rem; padding: 8px 16px; border-radius: 20px; background: rgba(255, 255, 255, 0.1); transition: background 0.3s ease, transform 0.2s ease; display: inline-block; }
+        nav a:hover { background: rgba(255, 255, 255, 0.3); text-decoration: none; transform: translateY(-2px); }
+        nav a.active-tab { background: var(--accent-blue); }
+        nav a.active-tab:hover { background: #2563eb; }
+
+        header { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-light) 100%); color: #ffffff; padding: 6rem 2rem; text-align: center; position: relative; overflow: hidden; }
+        header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 5px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-green), var(--accent-red)); }
+        .hero-subtitle { text-transform: uppercase; letter-spacing: 2px; font-size: 0.9rem; color: #94a3b8; margin-bottom: 1rem; display: block; margin-top: 2rem; }
+        header h1 { color: #ffffff; font-size: 2.8rem; max-width: 900px; margin: 0 auto 1.5rem auto; font-weight: 800; }
+        header p { color: #cbd5e1; font-size: 1.25rem; max-width: 700px; margin: 0 auto; }
+
+        .container { max-width: 1100px; margin: -3rem auto 3rem auto; padding: 0 1.5rem; position: relative; z-index: 10; }
+        section { background-color: var(--card-bg); padding: 3rem; margin-bottom: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05); transition: transform 0.3s ease; }
+        h2 { font-size: 2rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        h2::before { content: ''; display: block; width: 6px; height: 30px; background-color: var(--accent-blue); border-radius: 4px; }
+        
+        .highlight-box { background-color: #f0fdf4; border: 2px solid #bbf7d0; padding: 2rem; border-radius: 12px; margin: 2rem 0; font-style: italic; }
+        .highlight-box strong { color: var(--accent-green); }
+
+        .stats-container { display: flex; justify-content: space-around; background: var(--primary-light); color: white; padding: 2rem; border-radius: 12px; margin-top: 2rem; text-align: center; flex-wrap: wrap; gap: 1.5rem; }
+        .stat-item h3 { color: #ffffff; font-size: 2.5rem; margin-bottom: 0.2rem; }
+        .stat-item p { color: #94a3b8; margin-bottom: 0; font-weight: 600; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px; }
+
+        .debate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+        .card { background: var(--bg-color); padding: 2rem; border-radius: 10px; border-top: 5px solid var(--accent-red); box-shadow: 0 4px 6px rgba(0,0,0,0.02); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card.accelerate { border-top: 5px solid var(--accent-blue); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.08); }
+        .card h3 { font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .card ul { list-style-type: none; }
+        .card li { margin-bottom: 1.2rem; padding-left: 1.5rem; position: relative; }
+        .card li::before { content: '⚠️'; position: absolute; left: 0; top: 2px; font-size: 0.9rem; }
+        .card.accelerate li::before { content: '🚀'; }
+
+        .conclusion { background-color: #f8fafc; border: 1px solid #e2e8f0; }
+        .iron-man-quote { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-left: 6px solid #d97706; padding: 2.5rem; margin: 2.5rem 0; border-radius: 8px; text-align: center; box-shadow: 0 4px 15px rgba(217, 119, 6, 0.1); }
+        .iron-man-quote h3 { font-size: 1.8rem; color: #92400e; font-style: italic; margin-bottom: 1rem; line-height: 1.4; }
+        .iron-man-quote p { color: #b45309; font-weight: 600; margin: 0; }
+
+        #voice h2 { display: block; text-align: center; border: none; }
+        #voice h2::before { display: none; }
+        .form-description { text-align: center; color: var(--text-muted); margin-bottom: 2rem; }
+        .suggestion-form { display: flex; flex-direction: column; gap: 1.5rem; max-width: 800px; margin: 0 auto; }
+        .form-group { display: flex; flex-direction: column; text-align: left; }
+        label { font-weight: 600; margin-bottom: 0.5rem; color: var(--primary-dark); font-size: 0.95rem; }
+        input[type="text"], input[type="email"], textarea { width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 1rem; color: var(--text-main); background-color: #f8fafc; transition: border-color 0.3s ease, box-shadow 0.3s ease; }
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); background-color: #ffffff; }
+        textarea { resize: vertical; min-height: 120px; }
+        .submit-btn { background-color: var(--accent-blue); color: white; padding: 14px 24px; border: none; border-radius: 8px; font-weight: bold; font-size: 1.05rem; cursor: pointer; transition: background 0.3s, transform 0.2s; margin-top: 1rem; }
+        .submit-btn:hover { background-color: #2563eb; transform: translateY(-2px); }
+        .submit-btn:disabled { background-color: #94a3b8; cursor: not-allowed; transform: none; }
+        [data-fs-success] { display: none; background-color: #d1fae5; color: #065f46; padding: 1.5rem; border-radius: 8px; border-left: 5px solid var(--accent-green); text-align: center; font-weight: bold; margin-bottom: 2rem; max-width: 800px; margin: 0 auto 2rem auto; }
+        [data-fs-error] { display: none; color: var(--accent-red); font-size: 0.9rem; margin-top: 5px; font-weight: 600; }
+
+        footer { text-align: center; padding: 3rem 2rem; background-color: var(--primary-dark); color: var(--text-muted); margin-top: 4rem; }
+        footer strong { color: #e2e8f0; }
+
+        @media (max-width: 768px) {
+            nav { position: relative; top: 0; right: 0; margin-bottom: 1rem; }
+            nav a { margin: 0 5px 10px 5px; }
+            .hero-subtitle { margin-top: 0; }
+            header h1 { font-size: 2.2rem; }
+            .debate-grid { grid-template-columns: 1fr; }
+            section { padding: 2rem 1.5rem; }
+            .stats-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="#debate">The Debate</a>
+            <a href="#voice">Voice</a>
+            <a href="chat.html">Live Chat</a>
+        </nav>
+
+        <span class="hero-subtitle">IPQ Presentation by HC4</span>
+        <h1>Have you ever wondered what the future of AI is?</h1>
+        <p>Exploring Artificial General Intelligence, Existential Risk, and Human Progress.</p>
+    </header>
+
+    <div class="container">
+        
+        <section id="introduction">
+            <h2>Good Afternoon, I'm HC4</h2>
+            <p>And my topic is <strong>AGI</strong>. AGI stands for Artificial General Intelligence. It is a hypothetical AI that is being tested and researched in around 31 countries and by over 71 AI companies including Meta AI, OpenAI, Grok, Gemini, and many more. Its purpose is to pass humans across all areas of cognitive abilities and potentially more aspects of the human brain.</p>
+            
+            <p>Unlike current AI, which is only programmed to excel in a specific task, AGI is a machine that can complete any intellectual task a human can. It is flexible, adaptive, and conscious.</p>
+            
+            <p>I chose to research the topic of AGI because it’s not yet here, it is highly debatable, and I’m incredibly interested in the features of AI. This raises an important question:</p>
+            
+            <p style="font-size: 1.3rem; font-weight: 600; color: var(--primary-dark); text-align: center; margin: 2rem 0;">
+                Should the production of AGI be slowed down until more potential risks are discovered?
+            </p>
+
+            <div class="highlight-box">
+                <p><strong>A Different Perspective:</strong> At first, I thought of AGI like the particle accelerator in <em>The Flash</em>. It was built to open up our world to endless ideas and possibilities, but the longer it's on, the more danger and harm is introduced to our world. But with the more research I did, the more I found alongside its risks, it also has benefits.</p>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-item">
+                    <h3>31+</h3>
+                    <p>Countries researching AGI</p>
+                </div>
+                <div class="stat-item">
+                    <h3>71+</h3>
+                    <p>Companies in the race</p>
+                </div>
+                <div class="stat-item">
+                    <h3>Leading</h3>
+                    <p>Meta, OpenAI, Grok, Gemini</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="debate">
+            <h2>The Core Debate</h2>
+            <div class="debate-grid">
+                
+                <div class="card">
+                    <h3>Why Slow Down? (The Risks)</h3>
+                    <p>One major concern is safety. Why do some argue we should hit pause?</p>
+                    <ul>
+                        <li><strong>Loss of Control:</strong> Leading researchers such as Geoffrey Hinton and Elon Musk have warned the public that highly advanced AI systems could act in ways that are difficult to control. If AGI surpasses human intelligence, even small flaws could lead to large consequences.</li>
+                        <li><strong>The Alignment Problem:</strong> This refers to ensuring that a machine's goals match human goals as much as possible. Without solving this, AGI might pursue objectives in harmful ways.</li>
+                        <li><strong>Social & Economic Disruption:</strong> AGI could disrupt economies by replacing jobs at an unpredicted scale. AGI could automate not only manual labor, but also cognitive work, potentially leading to widespread unemployment.</li>
+                        <li><strong>Existential Risks:</strong> Some researchers believe that poorly developed AGI could act as a threat to humanity. Organizations like the Future of Life Institute have called for caution, saying that once AGI is created, it might be impossible to undo.</li>
+                    </ul>
+                </div>
+
+                <div class="card accelerate">
+                    <h3>Why Proceed? (The Benefits)</h3>
+                    <p>On the other hand, slowing down AGI has drawbacks:</p>
+                    <ul>
+                        <li><strong>Enormous Benefits:</strong> AGI could lead to breakthroughs in medicine, climate science, and engineering. Delaying AGI can delay answers to major world questions like climate change or pandemic prevention.</li>
+                        <li><strong>The "AI Arms Race":</strong> Competition between countries and companies makes slowing down difficult. If some groups pause development, others may continue, potentially leading to less regulated and more dangerous outcomes.</li>
+                        <li><strong>Monitored Development:</strong> Some researchers argue that the best way to understand risks is through monitored development. By building more advanced systems, scientists can study their behavior and improve safety measures in practice rather than theory.</li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="verdict" class="conclusion">
+            <h2>My Final Verdict</h2>
+            <p>Technological progression is inevitable, and I think the best thing for scientists to do is focus on guiding it and not stopping it. AGI may be the answer to years of unsolved mysteries, new discoveries in the medical field, and plenty more. AGI is looking like the future.</p>
+            
+            <p>Yes, there are a lot of cons to it, but as RDJ once said while playing the role of Iron Man:</p>
+            
+            <div class="iron-man-quote">
+                <h3>"Sometimes we have to run before we can walk."</h3>
+                <p>— Tony Stark (Iron Man)</p>
+            </div>
+            
+            <p>I interpret this quote as Iron Man saying in life, sometimes we have to take risks and aim for the stars, and you'll never know the outcome unless you give it a shot. So my answer to "should the production of AGI be slowed down until more potential risks are discovered or solved" is <strong>no</strong>.</p>
+            
+            <p>New problems are going to keep rising, and I like to think it's inevitable for something to be 100% safe. In life, risks are going to be made and mistakes are bound to happen, and there's incredibly little we can do to avoid that.</p>
+            
+            <p style="text-align: center; font-size: 1.3rem; font-weight: bold; color: var(--accent-blue); margin-top: 2.5rem; letter-spacing: 1px;">
+                New discoveries await.<br>Thank you for listening.
+            </p>
+        </section>
+
+        <section id="voice">
+            <h2>Voice Your Opinion</h2>
+            <p class="form-description">Have an opposing view, an interesting fact, or a suggestion for the AGI debate? Drop it below.</p>
+
+            <div data-fs-success>
+                Thanks! Your suggestion has been sent successfully. We appreciate your input!
+            </div>
+
+            <form id="my-form" class="suggestion-form">
+                <div class="form-group">
+                    <label for="name">Name (Optional)</label>
+                    <input type="text" id="name" name="name" placeholder="How should we address you?" data-fs-field>
+                    <span data-fs-error="name"></span>
+                </div>
+                <div class="form-group">
+                    <label for="topic">Topic / Subject</label>
+                    <input type="text" id="topic" name="topic" placeholder="E.g., Medical Benefits of AGI, Economic Risks, etc." required data-fs-field>
+                    <span data-fs-error="topic"></span>
+                </div>
+                <div class="form-group">
+                    <label for="suggestion">Your Suggestion or Argument</label>
+                    <textarea id="suggestion" name="suggestion" placeholder="Share your thoughts, quotes, or statistics here..." required data-fs-field></textarea>
+                    <span data-fs-error="suggestion"></span>
+                </div>
+                <button type="submit" class="submit-btn" data-fs-submit-btn>Send Suggestion</button>
+            </form>
+        </section>
+
+    </div>
+
+    <footer>
+        <p>&copy; 2026 IPQ Research Project | <strong>HC4's Investigation into AGI</strong></p>
+    </footer>
+
+    <script>
+        window.formspree = window.formspree || function () { (formspree.q = formspree.q || []).push(arguments); };
+        formspree('initForm', { formElement: '#my-form', formId: 'xpqbbdkp' });
+    </script>
+    <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+
+</body>
+</html>
